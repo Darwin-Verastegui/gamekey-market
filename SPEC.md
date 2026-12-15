@@ -194,7 +194,8 @@ Base path `/api`. JSON in/out. Errors use a consistent shape: `{ "error": { "cod
 
 | Method | Path | Purpose |
 |--------|------|---------|
-| GET | `/health` | Liveness (also used to wake the free-tier server) |
+| GET | `/health` | Liveness (also used to wake the free-tier server); always 200 while the process is up |
+| GET | `/api/health` | Readiness; checks the database and returns 503 when it is unreachable |
 | GET | `/home/layout` *(P1)* | Ordered list of homepage blocks |
 | GET | `/home/banners` | Hero banners |
 | GET | `/home/best-sellers` | Best-selling products |
@@ -254,7 +255,7 @@ Cart (client) ──► POST /orders ──► validate + price from DB ──�
 ## 10. Authentication and security
 
 - bcrypt password hashing; JWT (HS256) with 24 h expiry, sent as `Authorization: Bearer`.
-- All SQL is parameterized. Input validated in handlers. CORS restricted to the deployed frontend origin.
+- All SQL is parameterized. Input validated in handlers. CORS uses an exact allow-list from `CORS_ALLOWED_ORIGINS` (comma-separated); the Vercel production origin is the only one in production by default.
 - Authorization checks in the service layer: a user can only access their own orders.
 - Secrets only via environment variables; `.env` is git-ignored; `.env.example` is committed.
 - **Known shortcut:** JWT stored in `localStorage` (simple across Vercel/Render domains; exposed to XSS). A production system would prefer httpOnly cookies with CSRF protection. Recorded in §14.
@@ -323,6 +324,7 @@ The brief asks to understand *how* I use AI. My approach:
 | D11 | **Fictional seed data** | Real game titles/art | Avoids third-party IP; sufficient for demonstrating features. |
 | D12 | **Single currency (EUR)** | Multi-currency | Out of scope; integer cents keep money math safe. |
 | D13 | **Supabase** for managed Postgres | Neon, Render Postgres | Owner choice; free tier supports `pg_trgm`, which the search design depends on. Resolves the §5 hosting TODO. |
+| D14 | **Liveness vs readiness**: `/health` always 200, `/api/health` 503 when the DB is down; CORS allow-list via `CORS_ALLOWED_ORIGINS` | Single health endpoint, wildcard CORS | Render health checks must not restart-loop the API when the free-tier database sleeps; exact origins keep CORS narrow across Vercel/Render domains. |
 
 ---
 

@@ -12,17 +12,21 @@ type Config struct {
 	Env         string
 	Port        string
 	DatabaseURL string
-	CORSOrigin  string
-	JWTSecret   string
+	// CORSAllowedOrigins is the exact list of browser origins allowed to call
+	// the API. In development that is the Vite dev server; in production it is
+	// the deployed frontend (Vercel). Comma-separated via
+	// CORS_ALLOWED_ORIGINS.
+	CORSAllowedOrigins []string
+	JWTSecret          string
 }
 
 func Load() Config {
 	return Config{
-		Env:         getEnv("APP_ENV", "development"),
-		Port:        getEnv("PORT", "8080"),
-		DatabaseURL: getEnv("DATABASE_URL", "postgres://gamekey:gamekey@localhost:5433/gamekey?sslmode=disable"),
-		CORSOrigin:  getEnv("CORS_ORIGIN", "http://localhost:5173"),
-		JWTSecret:   getEnv("JWT_SECRET", ""),
+		Env:                getEnv("APP_ENV", "development"),
+		Port:               getEnv("PORT", "8080"),
+		DatabaseURL:        getEnv("DATABASE_URL", "postgres://gamekey:gamekey@localhost:5433/gamekey?sslmode=disable"),
+		CORSAllowedOrigins: splitList(getEnv("CORS_ALLOWED_ORIGINS", "http://localhost:5173")),
+		JWTSecret:          getEnv("JWT_SECRET", ""),
 	}
 }
 
@@ -34,4 +38,18 @@ func getEnv(key, fallback string) string {
 		return value
 	}
 	return fallback
+}
+
+// splitList turns "https://a.example, https://b.example" into a trimmed,
+// empty-free slice. Comma-separated env vars are easier to manage across
+// platforms than indexed variables (CORS_ORIGIN_1, CORS_ORIGIN_2, ...).
+func splitList(value string) []string {
+	parts := strings.Split(value, ",")
+	items := make([]string, 0, len(parts))
+	for _, part := range parts {
+		if trimmed := strings.TrimSpace(part); trimmed != "" {
+			items = append(items, trimmed)
+		}
+	}
+	return items
 }

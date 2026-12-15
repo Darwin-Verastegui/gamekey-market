@@ -1,0 +1,26 @@
+# Render Blueprint for the Go API.
+# Secrets (DATABASE_URL, CORS_ALLOWED_ORIGINS) are intentionally not stored
+# here: Render prompts for them when the blueprint is first applied and keeps
+# them in the dashboard.
+services:
+  - type: web
+    name: gamekey-market-api
+    runtime: go
+    plan: free
+    # Set the region closest to your users/database in the dashboard.
+    # region: frankfurt
+    rootDir: backend
+    buildCommand: go build -o bin/api ./cmd/api
+    startCommand: ./bin/api
+    # Liveness endpoint: stays 200 while the process is up, even if the
+    # free-tier database is asleep (avoids restart loops).
+    healthCheckPath: /health
+    envVars:
+      - key: APP_ENV
+        value: production
+      - key: DATABASE_URL
+        sync: false
+      - key: CORS_ALLOWED_ORIGINS
+        sync: false
+      - key: JWT_SECRET
+        generateValue: true

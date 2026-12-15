@@ -1,5 +1,5 @@
-// Package health exposes the liveness endpoint. It is also used to wake the
-// free-tier backend and to check that the database is reachable.
+// Package health exposes liveness and readiness endpoints. They are also used
+// to wake the free-tier backend and to check that the database is reachable.
 package health
 
 import (
@@ -13,13 +13,23 @@ import (
 )
 
 type Handler struct {
-	db *pgxpool.Pool
+	db             *pgxpool.Pool
+	failWhenDBDown bool
 }
 
-// NewHandler accepts a nil pool so the API can start (and tests can run)
-// without a database; health then reports "not_configured".
-func NewHandler(db *pgxpool.Pool) *Handler {
+// NewLivenessHandler reports whether the API process is running. It always
+// answers 200 (the body still includes the database status) and is the right
+// target for platform health checks: a sleeping free-tier database must not
+// cause the service to be restarted.
+func NewLivenessHandler(db *pgxpool.Pool) *Handler {
 	return &Handler{db: db}
+}
+
+// NewReadinessHandler reports whether the API can serve real traffic. It
+// answers 503 when the database is unreachable, so the frontend can show an
+// honest error instead of a false "ok".
+func NewReadinessHandler(db *pgxpool.Pool) *Handler {
+	return &Handler{db: db, failWhenDBDown: true}
 }
 
 type response struct {
@@ -38,8 +48,10 @@ func (h *Handler) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 
 		if err := h.db.Ping(ctx); err != nil {
 			dbStatus = "error"
-			status = http.StatusServiceUnavailable
 			overall = "degraded"
+			if h.failWhenDBDown {
+				status = http.StatusServiceUnavailable
+			}
 		} else {
 			dbStatus = "ok"
 		}

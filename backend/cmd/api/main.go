@@ -50,14 +50,17 @@ func run() error {
 
 	router := chi.NewRouter()
 	router.Use(chimw.RequestID, chimw.RealIP, chimw.Logger, chimw.Recoverer)
-	router.Use(platformmw.CORS(cfg.CORSOrigin))
+	router.Use(platformmw.CORS(cfg.CORSAllowedOrigins))
 
-	healthHandler := health.NewHandler(pool)
+	liveness := health.NewLivenessHandler(pool)
+	readiness := health.NewReadinessHandler(pool)
 
-	// Bare /health for infrastructure checks (Render, uptime pings).
-	router.Get("/health", healthHandler.ServeHTTP)
+	// Bare /health is for infrastructure checks (Render) and must stay up even
+	// when the database is asleep. /api/health is the readiness check used by
+	// the frontend and reports 503 when the database is unreachable.
+	router.Get("/health", liveness.ServeHTTP)
 	router.Route("/api", func(api chi.Router) {
-		api.Get("/health", healthHandler.ServeHTTP)
+		api.Get("/health", readiness.ServeHTTP)
 	})
 
 	// Keep every response — including routing errors — in the standard shape.
