@@ -21,5 +21,6 @@ export default defineConfig({
         changeOrigin: true,
       },
     },
+    allowedHosts: ["sb-40y5zc8v8cae.vercel.run"],
   },
 });
