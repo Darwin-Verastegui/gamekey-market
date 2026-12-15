@@ -155,7 +155,7 @@ See §11.
 | API style | REST + JSON |
 | Database | PostgreSQL (+ `pg_trgm` extension) |
 | Local dev | Docker Compose for Postgres; `Makefile` for common commands |
-| Hosting | Frontend: Vercel · Backend: Render · DB: managed free-tier Postgres (`TODO` pick on Day 1) |
+| Hosting | Frontend: Vercel · Backend: Render · DB: Supabase (managed Postgres) |
 
 **Backend layering (per module):** `handler` (HTTP, validation) → `service` (business rules) → `repository` (SQL). Handlers never contain SQL; repositories never contain business rules.
 
@@ -322,6 +322,7 @@ The brief asks to understand *how* I use AI. My approach:
 | D10 | **CSS Modules + tokens** | Tailwind, component library | Few dependencies; tokens map directly to the Eneba style extraction. |
 | D11 | **Fictional seed data** | Real game titles/art | Avoids third-party IP; sufficient for demonstrating features. |
 | D12 | **Single currency (EUR)** | Multi-currency | Out of scope; integer cents keep money math safe. |
+| D13 | **Supabase** for managed Postgres | Neon, Render Postgres | Owner choice; free tier supports `pg_trgm`, which the search design depends on. Resolves the §5 hosting TODO. |
 
 ---
 
