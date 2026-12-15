@@ -1,0 +1,50 @@
+/*
+ * Design tokens — PLACEHOLDER SCAFFOLD.
+ *
+ * The real values will be extracted from eneba.com in a dedicated Day-1 task
+ * (SPEC §11) and documented in docs/design-tokens.md. Until then every value
+ * below is a neutral placeholder. Feature code must use these variables only;
+ * never hardcode colors, font sizes or spacing.
+ *
+ * TODO(day-1): replace placeholder values with extracted Eneba values.
+ */
+:root {
+  /* Colors */
+  --color-bg: #f5f5f5; /* TODO */
+  --color-surface: #ffffff; /* TODO */
+  --color-primary: #1f1f1f; /* TODO */
+  --color-accent: #00a86b; /* TODO */
+  --color-text: #1a1a1a; /* TODO */
+  --color-muted: #6b6b6b; /* TODO */
+  --color-success: #1f9d55; /* TODO */
+  --color-error: #d93025; /* TODO */
+  --color-border: #e2e2e2; /* TODO */
+
+  /* Typography */
+  --font-family-base: system-ui, -apple-system, 'Segoe UI', sans-serif; /* TODO */
+  --font-size-xs: 0.75rem; /* TODO */
+  --font-size-sm: 0.875rem; /* TODO */
+  --font-size-md: 1rem; /* TODO */
+  --font-size-lg: 1.25rem; /* TODO */
+  --font-size-xl: 1.75rem; /* TODO */
+  --font-weight-regular: 400; /* TODO */
+  --font-weight-bold: 700; /* TODO */
+
+  /* Spacing scale */
+  --space-1: 0.25rem; /* TODO */
+  --space-2: 0.5rem; /* TODO */
+  --space-3: 0.75rem; /* TODO */
+  --space-4: 1rem; /* TODO */
+  --space-5: 1.5rem; /* TODO */
+  --space-6: 2rem; /* TODO */
+
+  /* Radii and shadows */
+  --radius-sm: 4px; /* TODO */
+  --radius-md: 8px; /* TODO */
+  --shadow-sm: 0 1px 2px rgb(0 0 0 / 8%); /* TODO */
+
+  /* Breakpoints (documented for reference; media queries cannot use vars) */
+  --breakpoint-sm: 640px; /* TODO */
+  --breakpoint-md: 768px; /* TODO */
+  --breakpoint-lg: 1024px; /* TODO */
+}

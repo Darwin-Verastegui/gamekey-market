@@ -1,6 +1,18 @@
+# Environment and secrets
 .env
+.env.local
+*.env.local
+
+# Dependencies and build output
 node_modules/
 dist/
 bin/
+coverage/
+frontend/.vite/
+
+# Logs and OS files
 *.log
 .DS_Store
+
+# Go
+*.test
