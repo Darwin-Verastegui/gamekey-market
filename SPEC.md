@@ -325,6 +325,9 @@ The brief asks to understand *how* I use AI. My approach:
 | D12 | **Single currency (EUR)** | Multi-currency | Out of scope; integer cents keep money math safe. |
 | D13 | **Supabase** for managed Postgres | Neon, Render Postgres | Owner choice; free tier supports `pg_trgm`, which the search design depends on. Resolves the §5 hosting TODO. |
 | D14 | **Liveness vs readiness**: `/health` always 200, `/api/health` 503 when the DB is down; CORS allow-list via `CORS_ALLOWED_ORIGINS` | Single health endpoint, wildcard CORS | Render health checks must not restart-loop the API when the free-tier database sleeps; exact origins keep CORS narrow across Vercel/Render domains. |
+| D15 | **Row Level Security enabled with no policies** on all application tables | Leaving RLS off; adding policies | The frontend never calls Supabase directly; only the Go API connects as the table owner (which bypasses RLS). No policies deny `anon`/`authenticated` via Supabase's auto-generated Data API, protecting `users.password_hash` and `game_keys`. |
+| D16 | **Deterministic, idempotent seed** (upsert catalog by natural keys, insert keys with `ON CONFLICT DO NOTHING`) and **static generated SVG covers** committed under `frontend/public/covers` via `make covers` | Random seed data; runtime image service | Re-running `make seed` never duplicates rows or resurrects sold keys; committed SVG placeholders need no extra hosting/API and avoid third-party art. Integration tests use a separate `gamekey_test` database with a `_test` suffix guard. |
+| D17 | Product `type` ∈ `game`/`dlc`/`bundle`; `genre` from a fixed list (Action, Adventure, RPG, Strategy, Simulation, Horror, Sports), both enforced with DB `CHECK` constraints | Free-text type/genre | Keeps filters and seeding consistent; the database rejects invalid values even if code changes later. |
 
 ---
 

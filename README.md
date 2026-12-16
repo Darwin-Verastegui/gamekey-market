@@ -3,9 +3,9 @@
 An Eneba-style marketplace for digital game keys, built for the
 **Eneba Intern Assignment 2027** (Junior Software Developer).
 
-> **Status:** Slice 1 deploy-ready — hello-world API + frontend + Postgres,
-> with Render/Vercel/Supabase configuration. The catalog, search, cart and
-> checkout arrive in later slices as described in [SPEC.md](SPEC.md).
+> **Status:** Slice 2 in progress — schema migrations, deterministic seed data
+> and generated placeholder cover art are in place. Authentication arrives next;
+> catalog, search, cart and checkout follow as described in [SPEC.md](SPEC.md).
 
 ## What it will do
 
@@ -43,11 +43,33 @@ Run pieces separately if you prefer separate terminals:
 ```bash
 make db-up                # start Postgres in Docker
 make migrate              # apply migrations
+make seed                 # load the fictional catalog (idempotent)
 make api                  # run the Go API
 make web                  # run the Vite dev server
 ```
 
-Test and lint before committing:
+The seed is safe to re-run: catalog rows are upserted by natural keys and game
+keys are only inserted when missing, so existing/sold keys are never duplicated
+or resurrected.
+
+> If your `.env` points at a hosted database (for example Supabase), pass
+> `DATABASE_URL="postgres://gamekey:gamekey@localhost:5433/gamekey?sslmode=disable"`
+> to `make migrate` and `make seed` when you want to target the local database.
+
+### Placeholder cover art
+
+All product and banner images are original SVGs generated from the seed catalog
+and committed under `frontend/public/covers/` — no external image service or
+third-party art is used. Re-run `make covers` after changing
+`backend/seed/data.go` and commit the updated files.
+
+### Tests
+
+`make test` needs local Postgres running (`make db-up`). It creates and migrates
+a separate `gamekey_test` database automatically, then runs the backend tests.
+Test helpers truncate application tables and refuse any database whose name
+does not end in `_test`; override the connection with `TEST_DATABASE_URL` only
+if it still points at a `_test` database.
 
 ```bash
 make test
@@ -68,18 +90,35 @@ Vercel (React)  ──HTTPS/JSON──►  Render (Go API)  ──SQL──►  
 2. Copy the **Session pooler** connection string (port `5432`, IPv4-friendly)
    and append `?sslmode=require&pool_max_conns=5`
    (the connection cap keeps the free tier within its limits).
-3. Apply migrations from your machine:
+3. Apply migrations and seed the catalog from your machine. Pass the URL as a
+   make argument so it overrides any local `.env`:
 
    ```powershell
-   $env:DATABASE_URL = "postgresql://...pooler.supabase.com:5432/postgres?sslmode=require&pool_max_conns=5"
-   make migrate
+   make migrate DATABASE_URL="postgresql://...pooler.supabase.com:5432/postgres?sslmode=require&pool_max_conns=5"
+   make seed    DATABASE_URL="postgresql://...pooler.supabase.com:5432/postgres?sslmode=require&pool_max_conns=5"
    ```
 
-4. Verify trigram search support in the Supabase SQL editor:
+   Migrations are never run automatically by Render; run them manually whenever
+   a new migration is added. The seed is idempotent and can be re-run safely.
+
+4. Verify in the Supabase SQL editor that trigram search and row level security
+   are in place:
 
    ```sql
    select extname from pg_extension where extname = 'pg_trgm';
+
+   select tablename, rowsecurity
+   from pg_tables
+   where schemaname = 'public'
+   order by tablename;
    ```
+
+   All 10 application tables (plus `goose_db_version`) should exist and every
+   application table should have `rowsecurity = true`. RLS has no policies, so
+   the auto-generated Supabase Data API cannot read or write these tables for
+   `anon`/`authenticated`; only the Go API, connecting as the table owner,
+   accesses them. Optionally disable the Data API in Supabase project settings
+   as extra defense in depth.
 
 > Use the session pooler. The transaction pooler (port `6543`) needs
 > `default_query_exec_mode=simple_protocol`, because pgx uses prepared

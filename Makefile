@@ -5,9 +5,10 @@
 export
 
 DATABASE_URL ?= postgres://gamekey:gamekey@localhost:5433/gamekey?sslmode=disable
+TEST_DATABASE_URL ?= postgres://gamekey:gamekey@localhost:5433/gamekey_test?sslmode=disable
 PORT ?= 8080
 
-.PHONY: help dev db-up db-down api web install migrate seed test lint
+.PHONY: help dev db-up db-down api web install migrate seed covers test lint
 
 help:
 	@echo dev       - start Postgres, API and frontend (separate windows)
@@ -18,7 +19,8 @@ help:
 	@echo install   - install frontend dependencies
 	@echo migrate   - apply database migrations
 	@echo seed      - load seed data
-	@echo test      - run backend tests
+	@echo covers    - regenerate placeholder SVG covers in frontend/public/covers
+	@echo test      - prepare test DB and run backend tests
 	@echo lint      - run go vet/gofmt, eslint and tsc
 
 dev:
@@ -45,7 +47,12 @@ migrate:
 seed:
 	cd backend && go run ./cmd/seed
 
+covers:
+	cd backend && go run ./cmd/gencovers -out ../frontend/public/covers
+
 test:
+	cd backend && go run ./cmd/ensuretestdb
+	cd backend && go run github.com/pressly/goose/v3/cmd/goose@v3.30.2 -dir migrations postgres "$(TEST_DATABASE_URL)" up
 	cd backend && go test ./...
 
 lint:
