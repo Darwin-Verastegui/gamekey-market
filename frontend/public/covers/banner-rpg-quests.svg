@@ -1,0 +1,14 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1600" height="500" viewBox="0 0 1600 500" role="img" aria-label="RPG Quests">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#1a1423"/>
+      <stop offset="1" stop-color="#6d28d9"/>
+    </linearGradient>
+  </defs>
+  <rect width="1600" height="500" fill="url(#bg)"/>
+  <circle cx="1241" cy="136" r="204" fill="#7bdff2" opacity="0.3"/>
+  <circle cx="1450" cy="80" r="140" fill="#ffffff" opacity="0.08"/>
+  <polygon points="900,500 1600,120 1600,500" fill="#ffffff" opacity="0.06"/>
+  <text x="96" y="240" font-family="Segoe UI, Arial, sans-serif" font-size="72" font-weight="800" fill="#ffffff">RPG Quests</text>
+  <text x="96" y="312" font-family="Segoe UI, Arial, sans-serif" font-size="30" fill="#e5e7f0">Epic journeys await at tiny prices</text>
+</svg>
